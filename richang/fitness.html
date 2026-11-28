@@ -460,7 +460,7 @@ body.dark .hm-cell.lvl3{color:#06281f}
 </style>
 <style>body{padding-bottom:0}body>header,#btabs{display:none!important}#tabs{display:flex!important;position:sticky;top:0}#tabs button{font-size:13px;padding:13px 2px}main.wrap{padding-bottom:18px}.wrap{max-width:100%}</style><link rel="stylesheet" href="richang/fitness-ui.css?v=health-status-2"></head>
 <body>
-<header><div class="wrap hrow"><div><h1>🔥 减脂助手 <span class="ver-badge">v5.0</span></h1><div class="sub">你的私人饮食与训练管家 · 数据默认保存在本机浏览器</div></div><button class="btn" id="dark-toggle" title="深色模式">🌙</button></div></header>
+<header><div class="wrap hrow"><div><h1>🔥 减脂助手 <span class="ver-badge">v5.1</span></h1><div class="sub">你的私人饮食与训练管家 · 数据默认保存在本机浏览器</div></div><button class="btn" id="dark-toggle" title="深色模式">🌙</button></div></header>
 <nav id="tabs">
   <button data-tab="today" class="on">🏠 今日<span class="badge-dot"></span></button>
   <button data-tab="log">🍽️ 记录</button>
@@ -601,10 +601,13 @@ body.dark .hm-cell.lvl3{color:#06281f}
   <div class="card"><h3>📸 身材对比（建议每月拍一张正面照）</h3><input type="file" id="shape-input" accept="image/*" capture="user" style="display:none"><button class="btn" id="shape-take" style="width:100%">📷 拍 / 选照片</button><div id="shape-view"></div></div>
   <div class="card" id="exlog-card">
     <h3>🏃 运动记录 <span class="dim" id="exlog-week" style="font-size:12px;font-weight:400"></span></h3>
-    <div class="small-grid" style="grid-template-columns:1.4fr 1fr 1fr">
+    <div class="small-grid" style="grid-template-columns:1.4fr 1fr 1fr" id="ex-form-grid">
       <select id="ex-type">
         <optgroup label="时长类（记分钟）"><option>快走</option><option>慢跑</option><option>爬坡快走</option><option>骑行</option><option>椭圆机</option><option>登山机</option><option>划船机</option><option>动感单车</option><option>爬楼梯</option><option>游泳</option><option>跳绳</option><option>HIIT</option><option>燃脂操</option><option>球类</option><option>羽毛球</option><option>力量训练</option><option>瑜伽拉伸</option><option>普拉提</option><option>舞蹈</option><option>拳击</option><option>徒步爬山</option><option>太极</option><option>做家务</option><option>散步</option><option>其他有氧</option></optgroup>
         <optgroup label="次数类（记个数）"><option>俯卧撑</option><option>深蹲</option><option>波比跳</option><option>开合跳</option><option>高抬腿</option><option>弓步蹲</option><option>深蹲跳</option><option>卷腹</option><option>引体向上</option><option>臀桥</option><option>悬垂举腿</option></optgroup>
+      </select>
+      <select id="ex-part" aria-label="训练部位" style="display:none">
+        <option value="">不记部位</option><option>肩</option><option>背</option><option>胸</option><option>腿</option><option>臂</option><option>核心</option><option>全身</option>
       </select>
       <input type="number" id="ex-min" placeholder="分钟" min="5" step="5">
       <input type="date" id="ex-date">
@@ -3825,6 +3828,10 @@ function exKcal(name,amount){
 }
 $('ex-type').addEventListener('change',function(){
  var inp=$('ex-min');
+ var pp=$('ex-part'),grid=$('ex-form-grid');
+ var isStrength=this.value==='力量训练';
+ pp.style.display=isStrength?'':'none';
+ grid.style.gridTemplateColumns=isStrength?'1.3fr 0.8fr 1fr 1fr':'1.4fr 1fr 1fr';
  inp.placeholder=exUnit(this.value);
  if(exIsReps(this.value)){inp.min=1;inp.step=5;}
  else{inp.min=5;inp.step=5;}
@@ -3835,13 +3842,16 @@ function renderExLog(){
  var wk=lastNDays(7),wm=0,wk2=0;
  var items=[];
  Object.keys(state.exercises||{}).forEach(function(d){
-  (state.exercises[d]||[]).forEach(function(x,i){items.push({date:d,i:i,name:x.name,minutes:x.minutes,reps:x.reps,kcal:x.kcal});});
+  (state.exercises[d]||[]).forEach(function(x,i){items.push({date:d,i:i,name:x.name,minutes:x.minutes,reps:x.reps,kcal:x.kcal,part:x.part||''});});
  });
  items.sort(function(a,b){return a.date<b.date?1:-1;});
  items.forEach(function(x){if(wk.indexOf(x.date)>=0){wm+=x.minutes;wk2+=x.kcal;}});
- var wEl=$('exlog-week');if(wEl)wEl.textContent='本周 '+wm+' 分钟 · 约 '+wk2+' 千卡';
+ var parts={};
+ wk.forEach(function(d){(state.exercises[d]||[]).forEach(function(x){if(x.part)parts[x.part]=(parts[x.part]||0)+1;});});
+ var partTxt=Object.keys(parts).sort(function(a,b){return parts[b]-parts[a];}).map(function(k){return k+'×'+parts[k];}).join(' ');
+ var wEl=$('exlog-week');if(wEl)wEl.textContent='本周 '+wm+' 分钟 · 约 '+wk2+' 千卡'+(partTxt?' · '+partTxt:'');
  list.innerHTML=items.length?items.slice(0,20).map(function(x){
-  return '<div class="log-item"><span>'+x.date+' · '+esc(x.name)+' · '+(x.reps?x.reps+'个':x.minutes+'分钟')+'</span><span>约'+x.kcal+'千卡 <span class="x" data-exi="'+x.date+'|'+x.i+'">✕</span></span></div>';
+  return '<div class="log-item"><span>'+x.date+' · '+esc(x.name)+(x.part?'（'+esc(x.part)+'）':'')+' · '+(x.reps?x.reps+'个':x.minutes+'分钟')+'</span><span>约'+x.kcal+'千卡 <span class="x" data-exi="'+x.date+'|'+x.i+'">✕</span></span></div>';
  }).join(''):'<p class="dim">还没有运动记录。</p>';
 }
 $('exlog-add').addEventListener('click',function(){
@@ -3852,7 +3862,9 @@ $('exlog-add').addEventListener('click',function(){
  if(reps&&!(amount>=1)){showToast('请填写个数');return;}
  if(!reps&&!(amount>=5)){showToast('请填写运动时长（至少 5 分钟）');return;}
  if(date>todayStr())date=todayStr();
+ var part=(name==='力量训练'&&$('ex-part').value)?$('ex-part').value:'';
  var entry=reps?{name:name,reps:amount,minutes:+(amount*EX_REPS[name].sec/60).toFixed(1),kcal:exKcal(name,amount)}:{name:name,minutes:amount,kcal:exKcal(name,amount)};
+ if(part)entry.part=part;
  state.exercises[date]=state.exercises[date]||[];
  state.exercises[date].push(entry);
  save();renderExLog();
@@ -3892,7 +3904,7 @@ $('acc-forgot').addEventListener('click',async function(){
  try{
   var r=await fetch(sbBase()+'/auth/v1/recover',{method:'POST',headers:{'apikey':sbKey(),'Content-Type':'application/json'},body:JSON.stringify({email:em})});
   if(!r.ok)throw new Error('发送失败 HTTP '+r.status);
-  showToast('📧 重置邮件已发送，请到邮箱点链接（会回到本页设置新密码）');
+  showToast('📧 重置邮件已发送。请到邮箱点链接；若打开后没有出现设置新密码的页面，把邮件链接里 # 之后的部分手动粘贴到本站网址末尾再打开');
  }catch(e){showToast('⚠️ '+e.message);}
 });
 (function recoveryCheck(){
@@ -3905,6 +3917,8 @@ $('acc-forgot').addEventListener('click',async function(){
   save();
   $('acc-in').style.display='none';$('acc-out').style.display='none';
   $('acc-reset').style.display='block';
+  document.querySelector('#tabs button[data-tab="profile"]').click();
+  showToast('🔑 已进入密码重置，请设置新密码');
   history.replaceState(null,'',location.pathname+location.search);
  }
 })();
@@ -3913,6 +3927,7 @@ $('acc-reset-do').addEventListener('click',async function(){
  if(!np||np.length<6){showToast('新密码至少 6 位');return;}
  try{
   var r=await fetch(sbBase()+'/auth/v1/user',{method:'PUT',headers:authRestHeaders(),body:JSON.stringify({password:np})});
+  if(r.status===401)throw new Error('重置链接已失效或已被使用，请重新点「忘记密码」发送新邮件');
   if(!r.ok)throw new Error('修改失败 HTTP '+r.status);
   $('acc-reset').style.display='none';
   state.auth=null;save();renderAccount();
