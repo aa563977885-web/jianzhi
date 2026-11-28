@@ -1,4 +1,4 @@
-var CACHE='fatloss-v5-weekly-diet-3';
+var CACHE='fatloss-v5-1-body-part';
 var ASSETS=['./','./index.html','./progress-core.js','./progress-ui.js','./meal-plan.js','./manifest.json','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png'];
 self.addEventListener('install',function(e){
  e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(ASSETS);}));
