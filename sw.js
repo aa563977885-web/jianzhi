@@ -1,4 +1,4 @@
-var CACHE='fatloss-v5-1-body-part';
+var CACHE='fatloss-v5-2-netfirst';
 var ASSETS=['./','./index.html','./progress-core.js','./progress-ui.js','./meal-plan.js','./manifest.json','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png'];
 self.addEventListener('install',function(e){
  e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(ASSETS);}));
@@ -16,26 +16,17 @@ self.addEventListener('fetch',function(e){
  if(u.origin!==self.location.origin)return;
  // Keep the independent daily journal outside the fitness app cache.
  if(u.pathname.indexOf(new URL('./richang/',self.location.href).pathname)===0)return;
- if(e.request.mode==='navigate'){
-  e.respondWith(
-   fetch(e.request).then(function(res){
-    if(res.ok){var cp=res.clone();caches.open(CACHE).then(function(c){c.put('./index.html',cp);});}
-    return res;
-   }).catch(function(){
-    return caches.match('./index.html');
-   })
-  );
-  return;
- }
+ // 网络优先：有网就拿最新文件并顺手刷新缓存，断网才回退缓存。
+ // 旧版对 JS 是缓存优先，发新版后手机上会一直停留在旧文件；改后下次打开即为新版。
+ var isNav=e.request.mode==='navigate';
  e.respondWith(
-  caches.match(e.request).then(function(r){
-   return r||fetch(e.request).then(function(res){
-    if(res.ok){var cp=res.clone();caches.open(CACHE).then(function(c){c.put(e.request,cp);});}
-    return res;
-   }).catch(function(){
-    return caches.match('./index.html');
-   });
+  fetch(e.request).then(function(res){
+   if(res&&res.ok&&res.type==='basic'){
+    var cp=res.clone();caches.open(CACHE).then(function(c){c.put(isNav?'./index.html':e.request,cp);});
+   }
+   return res;
+  }).catch(function(){
+   return caches.match(isNav?'./index.html':e.request).then(function(r){return r||(isNav?caches.match('./index.html'):Response.error());});
   })
  );
 });
-
