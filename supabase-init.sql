@@ -13,8 +13,8 @@ create table if not exists public.fitness_state (
  updated_at timestamptz default now()
 );
 alter table public.fitness_state enable row level security;
+-- 安全：不开放匿名访问。下面这行只做清理——若库里曾跑过旧脚本的 anon_all（匿名可读写全表），重跑时把它删掉。
 drop policy if exists "anon_all" on public.fitness_state;
-create policy "anon_all" on public.fitness_state for all to anon using (true) with check (true);
 drop policy if exists "own_row" on public.fitness_state;
 create policy "own_row" on public.fitness_state for all to authenticated
   using (user_id = auth.uid()) with check (user_id = auth.uid());
