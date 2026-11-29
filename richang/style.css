@@ -61,3 +61,9 @@ main input:not([type=checkbox]):not([type=radio]):not([type=date]),main select,m
  .quick-fields{grid-template-columns:1fr 1fr}
  .week-strip .day{min-height:60px}
 }
+
+/* ===== rc-v3 口述速记 ===== */
+.voice-card textarea{width:100%;min-height:96px;font-size:14px;line-height:1.5;resize:vertical}
+.voice-actions{display:flex;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap}
+#voice-parse{min-height:44px}
+.voice-card .hint{margin:12px 0 0}
