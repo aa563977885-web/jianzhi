@@ -194,3 +194,111 @@ window.addEventListener('message',e=>{
 
 
 window.addEventListener('message',e=>{if(e.origin===location.origin&&e.source===$('fitness-frame').contentWindow&&e.data?.type==='journal-open-sync')route('backup');});
+
+// ===== 口述速记（rc-v3）：口述一天 → 解析 → 自动填表。只填空字段，不动已填的 =====
+function voiceAIConfig(){try{const s=JSON.parse(localStorage.getItem('fatloss_app_v1')||'{}');const a=s&&s.ai;if(a&&a.key)return{key:a.key,base:(a.base||'https://api.openai.com/v1').replace(/\/+$/,''),model:a.model||'gpt-4o-mini',format:a.format||'responses'};}catch(e){}return null;}
+function voiceNum(x){const v=parseFloat(x);return isNaN(v)?null:v;}
+function voiceSentences(t){return t.split(/[,，。！？!?;；\n]+/).map(function(s){return s.trim();}).filter(function(s){return s.length>1;});}
+function parseVoiceLocal(t){
+  const out={};const put=(k,v)=>{if(v!=null)out[k]=v;};
+  let m=t.match(/(?:睡了?|睡眠)[^\d]{0,4}(\d+(?:\.\d+)?)(?![\d.])(?![^0-9]{0,2}点)\s*(个\s*半)?\s*(?:小时|钟头)?/);
+  if(m){let v=voiceNum(m[1]);if(m[2])v+=0.5;if(v!=null&&v>0&&v<=24)put('sleep',Math.round(v*10)/10);}
+  m=t.match(/(?:体重|称(?:了|个)?(?:下|一下)?)[^\d]{0,4}(\d{2,3}(?:\.\d+)?)\s*(?:kg|公斤|千克)?/i);
+  if(m){const v=voiceNum(m[1]);if(v!=null&&v>=30&&v<=300)put('weight',v);}
+  m=t.match(/(?:运动|走|跑|练|骑|游|跳绳|锻炼|爬楼|拉伸|健身)[^\d]{0,8}(\d+(?:\.\d+)?)\s*分钟/);
+  if(m){const v=voiceNum(m[1]);if(v!=null&&v>=0&&v<=1440)put('movement',v);}
+  m=t.match(/(\d{2,5})\s*(?:ml|毫升)/i);
+  if(m){const v=voiceNum(m[1]);if(v!=null&&v>0)put('water',v);}
+  m=t.match(/精力[^0-9]{0,4}([1-5])/);
+  if(m)put('energy',parseInt(m[1],10));
+  else{const eMap=[[/很疲惫|疲惫不堪|累瘫|非常累/,1],[/有些疲惫|有点累|挺累|比较累|累了/,2],[/一般|还行|马马虎虎|还凑合/,3],[/状态不错|感觉不错|不错|挺好|还好|精神好/,4],[/精力充沛|很棒|状态很好|超好|特别有精神/,5]];
+    for(const pair of eMap){if(pair[0].test(t)){put('energy',pair[1]);break;}}}
+  m=t.match(/(\d{3,5})\s*(?:大卡|千卡|kcal|卡(?!路里))/i);
+  if(m){const v=voiceNum(m[1]);if(v!=null&&v>0)put('calories',v);}
+  m=t.match(/(\d{1,3})\s*(?:克|g)?\s*蛋白/i);
+  if(m){const v=voiceNum(m[1]);if(v!=null&&v>0)put('protein',v);}
+  else{m=t.match(/蛋白(?:质)?[^\d]{0,3}(\d{1,3})\s*(?:克|g)?/i);
+    if(m){const v=voiceNum(m[1]);if(v!=null&&v>0)put('protein',v);}}
+  m=t.match(/(?:投入|专注|学了|工作了|学习了)\D{0,6}(\d{1,4})\s*分钟/);
+  if(m){const v=voiceNum(m[1]);if(v!=null&&v>=0&&v<=1440)put('focus',v);}
+  const mealS=[],exS=[],achS=[],blkS=[],nextS=[];
+  for(const s of voiceSentences(t)){
+    if(/明天|接下来打算|打算去|准备去|要去/.test(s))nextS.push(s);
+    else if(/吃了|吃的|早餐|午餐|晚餐|早饭|午饭|晚饭|加餐|宵夜|夜宵/.test(s)){
+      if(/大卡|千卡|kcal/i.test(s)&&!/[一-龥]{2,}(?:饭|面|肉|菜|蛋|奶|沙拉|汤|粥|粉|包|饼|鸡|牛|鱼|虾)/.test(s))continue;
+      mealS.push(s);
+    }
+    else if(/跑|走|练|骑|游|跳绳|锻炼|健身|拉伸|俯卧撑|深蹲|平板/.test(s)){
+      if(/体重|睡|精力|称|喝了?/.test(s))continue;
+      exS.push(s);
+    }
+    else if(/完成|做完|搞定|交付|写完|提交|复盘|整理/.test(s))achS.push(s);
+    else if(/卡在|卡住|困难|问题|阻碍|拖延|没做完|没搞定/.test(s))blkS.push(s);
+  }
+  if(mealS.length)out.meals=mealS.join('\n');
+  if(exS.length)out.exercise=exS.join('；');
+  if(achS.length)out.achievement=achS.join('；');
+  if(blkS.length)out.blocker=blkS.join('；');
+  if(nextS.length)out.next=nextS.join('；');
+  return out;
+}
+function voiceAISys(){return '你是私人记录助手。把用户口述的一天整理成 JSON 对象，字段（全部可选，没提到就输出 null）：sleep=睡眠时长(小时,数字)，weight=体重(kg,数字)，movement=运动时长(分钟,数字)，water=饮水量(ml,数字)，energy=精力(1-5整数)，calories=摄入热量(kcal,数字)，protein=蛋白质(克,数字)，focus=工作学习投入(分钟,数字)，meals=吃了什么(字符串)，exercise=运动明细(字符串)，achievement=今天完成的事(字符串)，blocker=遇到的阻碍(字符串)，next=明天最重要的一件事(字符串)，note=其他想记的事(字符串)。注意："睡到X点半/睡到X点"是入睡或起床时间不是时长，不要猜时长。只输出 JSON 对象，不要解释、不要代码块标记。';}
+async function parseVoiceAI(t,cfg){
+  let url,body;
+  if(cfg.format==='responses'){url=cfg.base+'/responses';body={model:cfg.model,input:[{role:'user',content:[{type:'input_text',text:voiceAISys()+'\n\n用户口述：'+t}]}]};}
+  else{url=cfg.base+'/chat/completions';body={model:cfg.model,messages:[{role:'system',content:voiceAISys()},{role:'user',content:t}],temperature:0.1};}
+  const ac=typeof AbortController!=='undefined'?new AbortController():null;
+  const tm=ac?setTimeout(function(){ac.abort();},25000):null;
+  try{
+    const r=await fetch(url,{method:'POST',headers:{'Authorization':'Bearer '+cfg.key,'Content-Type':'application/json'},body:JSON.stringify(body),signal:ac?ac.signal:undefined});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const j=await r.json();
+    const txt=(j.output_text)||(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||(j.output&&j.output[0]&&j.output[0].content&&j.output[0].content[0]&&j.output[0].content[0].text)||'';
+    const mm=txt.match(/\{[\s\S]*\}/);
+    if(!mm)throw new Error('未返回 JSON');
+    const o=JSON.parse(mm[0]);const out={};
+    for(const k of Object.keys(NUM_LIMITS).concat(TEXT_FIELDS)){
+      const v=o[k];if(v==null||v==='')continue;
+      if(Object.prototype.hasOwnProperty.call(NUM_LIMITS,k)){const n=voiceNum(v);if(n!=null)out[k]=n;}
+      else out[k]=String(v);
+    }
+    return out;
+  }finally{if(tm)clearTimeout(tm);}
+}
+async function applyVoice(){
+  const ta=$('voice-input'),btn=$('voice-parse'),st=$('voice-status');
+  const t=(ta.value||'').trim();
+  if(!t)return toast('先说两句或打几个字，再点识别。');
+  btn.disabled=true;st.textContent='正在识别…';
+  let obj=null,src=null;
+  const cfg=voiceAIConfig();
+  if(cfg){try{obj=await parseVoiceAI(t,cfg);src='AI';}catch(e){st.textContent='AI 识别失败，改用内置识别…';}}
+  if(!obj){obj=parseVoiceLocal(t);src='内置';}
+  const form=$('daily-form');const filled=[],skipped=[];
+  const more=$('more-fields');
+  for(const k of Object.keys(NUM_LIMITS)){
+    if(!(k in obj))continue;const v=obj[k];
+    const lim=NUM_LIMITS[k];if(v<lim[0]||v>lim[1])continue;
+    const el=form.elements[k];if(!el)continue;
+    if(String(el.value).trim()!==''){skipped.push(k);continue;}
+    el.value=v;filled.push(k);
+    if(more&&!more.open&&k!=='sleep'&&k!=='energy'&&k!=='movement'&&k!=='weight')more.open=true;
+  }
+  for(const k of TEXT_FIELDS){
+    if(!(k in obj))continue;const v=String(obj[k]).trim();
+    const el=form.elements[k];if(!el||!v)continue;
+    if(el.value.trim()!==''){skipped.push(k);continue;}
+    el.value=v;filled.push(k);
+    if(more&&!more.open)more.open=true;
+  }
+  const cn={sleep:'睡眠',weight:'体重',movement:'运动',water:'饮水',energy:'精力',calories:'热量',protein:'蛋白',focus:'投入',meals:'饮食',exercise:'运动明细',achievement:'完成的事',blocker:'阻碍',next:'明天一件事',note:'其他'};
+  if(filled.length){
+    st.textContent='（'+src+'识别）已填：'+filled.map(function(k){return cn[k]||k;}).join('、')+(skipped.length?'；之前填过的没动':'');
+    toast('识别到 '+filled.length+' 项，检查一下再保存 ✓');
+  }else{
+    st.textContent='（'+src+'识别）没认出能填的内容。带数字的说法最稳，例如"睡了7小时、体重79.4、走了30分钟"';
+    toast('没识别出可填的内容，试试带数字的说法');
+  }
+  btn.disabled=false;
+}
+$('voice-parse').addEventListener('click',function(){applyVoice().catch(function(e){const b=$('voice-parse'),s=$('voice-status');if(b)b.disabled=false;if(s)s.textContent='识别出错：'+(e&&e.message||e);toast('识别出错，请重试');});});
