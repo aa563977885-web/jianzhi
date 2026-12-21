@@ -32,16 +32,30 @@ var FitnessProgressUI=(function(){
  function stamp(w){w.updatedAt=Math.max(Date.now(),(Number(w.updatedAt)||0)+1);}
  function draft(){var w=(state.workouts||{})[todayStr()];return w&&!w.deleted?w:null;}
  function current(){var w=draft();return w&&['A','B'].includes(w.kind)&&Array.isArray(w.sets)?w:{date:todayStr(),kind:P.nextKind(state.workouts,todayStr()),mode:'full',sets:[],completed:false};}
- function rows(w){var out=[];plans[w.kind||'A'].forEach(function(ex,i){if(w.mode==='busy'&&i===3)return;var count=w.mode==='busy'||i===4?2:3;for(var j=0;j<count;j++)out.push({id:i*3+j,exercise:ex[0],group:i,set:j+1,range:ex[1],tip:ex[2]});});return out;}
+ function rows(w){var out=[];plans[w.kind||'A'].forEach(function(ex,i){if(w.mode!=='full'&&i===3)return;var count=w.mode==='short'?1:w.mode==='busy'||i===4?2:3;for(var j=0;j<count;j++)out.push({id:i*3+j,exercise:ex[0],group:i,set:j+1,range:ex[1],tip:ex[2]});});return out;}
  function previous(name){return P.sessions(state.workouts,todayStr()).filter(function(w){return w.date<todayStr()&&w.sets.some(function(s){return s&&s.exercise===name&&P.validSet(s);});}).at(-1);}
+ function begin(mode){
+  var prev=state.settings.trainingMode,w=draft(),date=todayStr(),backup=state.workouts[date];
+  if(prev!=='flex'&&!confirm('切换到弹性两练？原来的自定义计划会保留。'))return false;
+  state.settings.trainingMode='flex';
+  if(!w&&mode){
+   w=current();w.mode=mode;stamp(w);state.workouts[date]=w;
+  }
+  if((prev!=='flex'||backup!==state.workouts[date])&&save()===false){
+   state.settings.trainingMode=prev;
+   if(backup)state.workouts[date]=backup;else delete state.workouts[date];
+   return false;
+  }
+  field('plan-editor').style.display='none';renderTraining();renderTarget();return true;
+ }
  function training(){
   var w=current(),done=P.weeklySessions(state.workouts,todayStr()).length;
   ['pv-home','pv-gym'].forEach(function(id){field(id).className='btn small ghost';});
   field('pv-flex').className='btn small on';
   var h='<div class="focus-banner"><b>每周2次为基础 · 第3次选做</b><p>本周已完成 '+done+' 次'+(done>=2?' · 基础目标已完成':' · 距基础目标还差 '+(2-done)+' 次')+'。按 A / B 接着练，错过一天不跳过训练。</p></div>';
   h+='<p class="note">完成并保存 A 后，下一个训练日练 B，再下次练 A；当天保留已完成记录。整套计划可先执行4–6周再复盘，这是检查进度的时间，不是必须换动作的期限。</p>'+preview();
-  h+='<div class="row"><b>'+ (w.completed?'今日已完成 ':'本次全身训练 ')+esc(w.kind)+'</b><button class="btn small ghost" id="workout-mode"'+(w.completed?' disabled':'')+'>'+(w.mode==='busy'?'切换完整训练':'忙碌模式：减少组数')+'</button></div>';
-  h+='<p class="note">'+(w.mode==='busy'?'精简版：4个动作，每个2组。':'完整版本：前4个动作各3组，腹部动作2组。')+' 热身组不计入；初次恢复训练可选精简版。每组结束时保留约2–3次余力，组间休息到能稳定完成下一组。相邻全身训练日之间安排恢复日。</p>';
+  h+='<div class="row"><b>'+ (w.completed?'今日已完成 ':'本次全身训练 ')+esc(w.kind)+'</b><button class="btn small ghost" id="workout-mode"'+(w.completed?' disabled':'')+'>'+(w.mode!=='full'?'切换完整训练':'切换精简训练')+'</button>'+(w.completed?'':'<button class="btn small ghost" id="workout-short">'+(w.mode==='short'?'切换精简训练':'20 分钟短练')+'</button>')+'</div>';
+  h+='<p class="note">'+(w.mode==='short'?'短练：4个动作，每个1组。':w.mode==='busy'?'精简版：4个动作，每个2组。':'完整版本：前4个动作各3组，腹部动作2组。')+' 热身组不计入；初次恢复训练可选精简版。每组结束时保留约2–3次余力，组间休息到能稳定完成下一组。相邻全身训练日之间安排恢复日。</p>';
   h+='<p class="note">填写实际完成的数据；自重填0，器械记录标示重量。这里只比较同一动作、同一器械和相同记录方式。</p>';
   var all=rows(w),group=-1;
   all.forEach(function(r){
@@ -59,7 +73,7 @@ var FitnessProgressUI=(function(){
   h+='</div><p class="note">所有计划组都能稳定完成次数上限、仍有余力时，再考虑最小幅度加重。漏练不需要加倍补练；第三次训练不影响本周达标。</p><p id="workout-message" role="status" class="note"></p>';
   h+='<div class="row"><button class="btn" id="workout-finish">'+(w.completed?'修改今日训练':'保存并完成本次训练')+'</button><button class="btn small ghost" id="workout-reset">清除今日训练</button></div>';
   var history=P.sessions(state.workouts,todayStr()).slice(-6).reverse();
-  h+='<details style="margin-top:14px"><summary>最近训练记录（'+history.length+'次）</summary>'+history.map(function(x){return '<p>'+esc(x.date)+' · '+esc(x.kind)+' · '+(x.mode==='busy'?'精简版':'完整版')+' · '+rows(x).filter(function(r){return P.validSet(x.sets[r.id]);}).length+'组</p>';}).join('')+'</details>';
+  h+='<details style="margin-top:14px"><summary>最近训练记录（'+history.length+'次）</summary>'+history.map(function(x){return '<p>'+esc(x.date)+' · '+esc(x.kind)+' · '+(x.mode==='short'?'短练':x.mode==='busy'?'精简版':'完整版')+' · '+rows(x).filter(function(r){return P.validSet(x.sets[r.id]);}).length+'组</p>';}).join('')+'</details>';
   field('training').innerHTML=h;
  }
  function overview(){
@@ -68,6 +82,7 @@ var FitnessProgressUI=(function(){
   html+='<p class="note">'+esc(P.advice(t))+'</p><p class="note">'+(t.waist?'腰围测量日期：'+esc(t.waist.date)+(t.waistDelta!==null?'；较此前测量 '+signed(t.waistDelta)+'cm。':'；暂缺近期可比记录。'):'腰围可以稍后补录，不影响记录体重和训练。')+'</p>';
   html+='<p class="note">'+(last?'最近训练：'+esc(last.date)+' · '+esc(last.kind)+'。在训练卡片查看同动作的上次重量与次数。':'力量表现尚无记录；完成训练后可逐次对照重量和次数。')+'</p>';
   if(field('progress-overview'))field('progress-overview').innerHTML=html;
+  if(window.DailyUI)DailyUI.refresh();
   return {html:html,trend:t};
  }
  function body(){
@@ -75,6 +90,7 @@ var FitnessProgressUI=(function(){
   field('b-summary').innerHTML=o.html+'<p class="note">每个7天窗口至少3个不同日期的体重才显示均值比较。这是记录完整性规则，不是医学诊断。单日变化不代表脂肪变化；目标体重也不等于腹肌出现。</p>';
  }
  function report(){
+  if(window.DailyUI)DailyUI.report();
   var t=P.trend(state.body,todayStr()),ds=lastNDays(7),logDays=0,kcal=0,mins=0;
   ds.forEach(function(d){var arr=state.logs[d]||[];if(arr.length){logDays++;arr.forEach(function(x){kcal+=Number(x.k)||0;});}(state.exercises[d]||[]).forEach(function(x){mins+=Number(x.minutes)||0;});});
   var trained=P.sessions(state.workouts,todayStr()).filter(function(w){return ds.includes(w.date);}).length;
@@ -104,12 +120,13 @@ var FitnessProgressUI=(function(){
     field('training').querySelectorAll('[data-wvideo][aria-expanded="true"]').forEach(function(other){var old=field(other.getAttribute('aria-controls'));old.innerHTML='';old.hidden=true;other.setAttribute('aria-expanded','false');other.textContent='▶ 看视频教程';});
     var frame=document.createElement('iframe');frame.src='https://player.bilibili.com/player.html?bvid='+encodeURIComponent(t[0])+'&autoplay=0&danmaku=0';frame.title=b.dataset.wvideo+' 视频教程';frame.setAttribute('allowfullscreen','');frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-presentation');holder.appendChild(frame);holder.hidden=false;b.setAttribute('aria-expanded','true');b.textContent='✕ 收起视频';return;
    }
-   if(!['workout-mode','workout-finish','workout-reset'].includes(b.id))return;
+   if(!['workout-mode','workout-short','workout-finish','workout-reset'].includes(b.id))return;
    var w=current();
    if(b.id==='workout-reset'){
     if(!confirm('清除今日训练记录？其他日期和饮食记录不会改变。'))return;
     w={date:todayStr(),deleted:true,updatedAt:w.updatedAt};
-   }else if(b.id==='workout-mode'){w.mode=w.mode==='busy'?'full':'busy';}
+   }else if(b.id==='workout-mode'){w.mode=w.mode==='full'?'busy':'full';}
+   else if(b.id==='workout-short'){w.mode=w.mode==='short'?'busy':'short';}
    else if(w.completed){w.completed=false;}
    else{
     if(!rows(w).every(function(r){return P.validSet(w.sets[r.id]);})){field('workout-message').textContent='还有计划组未填完整。请填写实际负重和次数；时间不够可先切换忙碌模式。';return;}
@@ -122,5 +139,5 @@ var FitnessProgressUI=(function(){
   field('b-weight-unit').addEventListener('change',function(){field('b-weight').placeholder=this.value==='jin'?'体重 斤（170斤=85kg）':'体重 kg';});
   renderTraining();overview();renderBody();
  }
- return {training:training,overview:overview,body:body,report:report,init:init};
+ return {begin:begin,training:training,overview:overview,body:body,report:report,init:init};
 })();

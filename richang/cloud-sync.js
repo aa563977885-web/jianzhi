@@ -2,7 +2,7 @@
  'use strict';
  const S=CompassSync,CK='daily-compass-cloud-v1'+(QA?'-qa':''),space=QA?'qa':'main';
  const defaultProfile={sex:'male',age:28,height:170,weight:80,target:65,activity:1.375};
- const empty=()=>({version:1,journal:{records:{},reviews:{},explorations:{},goal:{title:'',detail:''}},fitness:{logs:{},body:{},water:{},exercises:{},checkins:{},workouts:{},profile:{...defaultProfile}}});
+ const empty=()=>({version:1,journal:{records:{},reviews:{},explorations:{},goal:{title:'',detail:''}},fitness:{logs:{},body:{},water:{},exercises:{},checkins:{},workouts:{},daily:{},profile:{...defaultProfile}}});
  let config={},broken=false,busy=false,timer,conflicts=[],choices={},status='尚未开启 · 记录保存在本机',lastObserved='',formDirty=new Set(),paused=false;
  try{config=JSON.parse(localStorage.getItem(CK)||'{}');if(!config||typeof config!=='object'||Array.isArray(config))throw Error();}catch(e){broken=true;status='同步配置读取失败，请保留本机记录并导出备份。';}
  const defaults=window.COMPASS_CLOUD_CONFIG||{};
@@ -59,7 +59,7 @@
   $('cloud-conflicts').hidden=!conflicts.length;$('cloud-reload').hidden=!formDirty.size;
  }
  function display(v){return v===undefined?'（已删除 / 无记录）':typeof v==='string'?v:JSON.stringify(v,null,2);}
- const labels={journal:'日常',fitness:'健身',records:'每日记录',reviews:'周复盘',explorations:'职业探索',goal:'阶段目标',logs:'饮食',body:'体测',water:'饮水',exercises:'运动',workouts:'力量训练',checkins:'打卡',profile:'个人档案',dietSchedule:'饮食计划',sleep:'睡眠',energy:'精力',movement:'运动时长',exercise:'运动感受',achievement:'完成的事',next:'下一步',title:'目标',detail:'目标说明',meals:'饮食简记',note:'备注'};
+ const labels={journal:'日常',fitness:'健身',records:'每日记录',reviews:'周复盘',explorations:'职业探索',goal:'阶段目标',logs:'饮食',body:'体测',water:'饮水',exercises:'运动',workouts:'力量训练',daily:'每日健身状态',checkins:'打卡',profile:'个人档案',dietSchedule:'饮食计划',sleep:'睡眠',energy:'精力',movement:'运动时长',exercise:'运动感受',achievement:'完成的事',next:'下一步',title:'目标',detail:'目标说明',meals:'饮食简记',note:'备注'};
  function showConflicts(rows){conflicts=rows;choices={};$('cloud-conflict-list').replaceChildren();rows.forEach((c,i)=>{const item=document.createElement('div');item.className='cloud-conflict';const title=document.createElement('strong');title.textContent=c.path.map(k=>labels[k]||k).join(' / ');item.appendChild(title);const columns=document.createElement('div');columns.className='cloud-compare';for(const [name,label] of [['local','本机内容'],['remote','云端内容']]){const box=document.createElement('div'),heading=document.createElement('b'),pre=document.createElement('pre');heading.textContent=label;pre.textContent=display(c[name]);box.append(heading,pre);columns.appendChild(box);}item.appendChild(columns);const label=document.createElement('label');label.textContent='保留哪个版本 ';const select=document.createElement('select');select.setAttribute('aria-label','冲突 '+(i+1)+' 的保留版本');select.innerHTML='<option value="">请选择</option><option value="local">保留本机内容</option><option value="remote">保留云端内容</option>';select.addEventListener('change',()=>{choices[c.key]=select.value;});label.appendChild(select);item.appendChild(label);$('cloud-conflict-list').appendChild(item);});paint('有 '+rows.length+' 项内容需要你选择，其他记录仍在本机保存。');}
  async function request(path,body,token){
   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),20000);try{

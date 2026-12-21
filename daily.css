@@ -1,0 +1,40 @@
+.dc { --accent:#096b5b; --tint:#e7f6f0; --muted:#516963; color:var(--ink);font-size:14px;line-height:1.55;overflow-wrap:anywhere }
+.dark .dc { --accent:#78dfc3; --tint:#183b39; --muted:#b3c8c4 }
+#daily-coach { padding:16px 18px; background:linear-gradient(150deg,var(--tint),transparent 230px),var(--card);border:1px solid var(--line) }
+.dc h2 {font-size:22px;line-height:1.3;margin:12px 0 4px;letter-spacing:-.5px}
+.dc p {font-size:13px;color:var(--muted);margin:5px 0}
+.dc p:empty {display:none}
+.dc a {color:var(--accent);text-decoration:underline}
+.dc .dc-top,.dc .dc-line,.dc .dc-actions {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dc .dc-top {justify-content:space-between;color:var(--accent);font-weight:650}
+.dc .dc-line {font-size:13px;color:var(--muted)}
+.dc .dc-line i {background:color-mix(in srgb,var(--accent) 14%,transparent);border-radius:6px;height:7px;width:26px}
+.dc .dc-line i.filled {background:var(--accent)}
+.dc .dc-line span:last-child,.dc .dc-line button {margin-left:auto}
+.dc .dc-line b {color:var(--accent)}
+.dc .dc-actions {margin-top:12px;gap:6px}
+.dc .dc-nutrition {margin:10px 0 14px}
+.dc button,.dc select,.dc input {border:1px solid var(--line);font:inherit;background:var(--card);color:var(--ink);min-width:0;min-height:44px;border-radius:10px;padding:8px;margin:0;box-shadow:none}
+.dc select,.dc input {width:100%;display:block;margin-top:4px;font-size:15px}
+.dc button {cursor:pointer;font-size:13px;color:var(--accent);font-weight:600}
+.dc button:hover {border-color:var(--accent)}
+.dc .dc-main,.dc button[aria-pressed=true] {background:#087461;border-color:#087461;color:white}
+.dc .dc-top button,.dc .dc-line button {border-color:transparent;background:transparent;padding:4px}
+.dc .dc-top button[aria-pressed=true] {background:var(--tint);color:var(--accent);padding-inline:10px}
+.dc .dc-actions .dc-main {flex:1}
+.dc .dc-wide {width:100%;margin:10px 0}
+.dc details {border-top:1px solid var(--line);margin:0}
+.dc summary {cursor:pointer;min-height:48px;padding:12px 0;color:var(--ink);font-weight:650;font-size:14px}
+.dc summary span {float:right;max-width:78%;text-align:right;font-size:12px;color:var(--accent);font-weight:500}
+.dc summary::after {content:"";display:block;clear:both}
+.dc fieldset {border:0;margin:0 0 10px;min-width:0}
+.dc legend,.dc label {display:block;color:var(--muted);font-size:13px;margin:0 0 4px;min-width:0}
+.dc .dc-options {display:flex;gap:5px}
+.dc .dc-options button {flex:auto;padding:5px 2px}
+.dc .dc-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
+.dc .dc-next,#dc-review .dc-grid>div {padding:12px;border-radius:10px;background:var(--tint);margin:6px 0}
+#dc-review .dc-grid b {display:block;font-size:19px;color:var(--accent)}
+#dc-review details p {border-top:1px solid var(--line);padding:8px 0}
+#dc-review h4 {margin-top:10px}
+#training,#weekly-diet,#daily-coach {scroll-margin-top:74px}
+@media(max-width:380px){#daily-coach{padding:12px}.dc .dc-options button{font-size:12px}.dc .dc-line{gap:5px}.dc .dc-line i{width:16px}.dc summary span{max-width:67%}}

@@ -458,9 +458,10 @@ body.dark .hm-cell.lvl3{color:#06281f}
 #training .row{flex-wrap:wrap;gap:8px}#training button{max-width:100%}
 .ver-switch{flex-wrap:wrap}#progress-overview .chips{flex-wrap:wrap}
 </style>
-<style>body{padding-bottom:0}body>header,#btabs{display:none!important}#tabs{display:flex!important;position:sticky;top:0}#tabs button{font-size:13px;padding:13px 2px}main.wrap{padding-bottom:18px}.wrap{max-width:100%}</style><link rel="stylesheet" href="richang/fitness-ui.css?v=health-status-2"></head>
+<style>body{padding-bottom:0}body>header,#btabs{display:none!important}#tabs{display:flex!important;position:sticky;top:0}#tabs button{font-size:13px;padding:13px 2px}main.wrap{padding-bottom:18px}.wrap{max-width:100%}</style><link rel="stylesheet" href="richang/fitness-ui.css?v=health-status-2"><link rel="stylesheet" href="daily.css">
+</head>
 <body>
-<header><div class="wrap hrow"><div><h1>🔥 减脂助手 <span class="ver-badge">v5.1</span></h1><div class="sub">你的私人饮食与训练管家 · 数据默认保存在本机浏览器</div></div><button class="btn" id="dark-toggle" title="深色模式">🌙</button></div></header>
+<header><div class="wrap hrow"><div><h1>🔥 减脂助手 <span class="ver-badge">v5.2</span></h1><div class="sub">你的私人饮食与训练管家 · 数据默认保存在本机浏览器</div></div><button class="btn" id="dark-toggle" title="深色模式">🌙</button></div></header>
 <nav id="tabs">
   <button data-tab="today" class="on">🏠 今日<span class="badge-dot"></span></button>
   <button data-tab="log">🍽️ 记录</button>
@@ -493,7 +494,7 @@ body.dark .hm-cell.lvl3{color:#06281f}
         <p class="note" id="plan-note"></p>
         <div id="meal-gen-panel" style="display:none"></div>
       </div>
-      <div class="card"><h3>🏋️ 训练安排与记录 <span class="ver-switch"><button class="btn small ghost" id="pv-flex">每周2–3次</button><button class="btn small ghost on" id="pv-home">居家版</button><button class="btn small ghost" id="pv-gym">健身房版</button></span> <button class="btn small ghost" id="plan-edit">✏️ 编辑计划</button></h3><div id="plan-editor" style="display:none"></div><div id="training"></div></div>
+      <div class="card"><h3>🏋️ 训练安排与记录 <span class="ver-switch"><button class="btn small ghost" id="pv-flex">弹性两练</button><button class="btn small ghost on" id="pv-home">居家版</button><button class="btn small ghost" id="pv-gym">健身房版</button></span> <button class="btn small ghost" id="plan-edit">✏️ 编辑计划</button></h3><div id="plan-editor" style="display:none"></div><div id="training"></div></div>
       <div class="card"><h3>🎬 跟练课程 <span class="dim" style="font-size:12px;font-weight:400">已人工核验</span></h3><div class="row" id="fl-list" style="flex-wrap:wrap"></div><div id="fl-holder" style="display:none;margin-top:8px"><div class="video-holder"></div></div><p class="note" style="margin-bottom:0">有氧日选一个跟练；休息/睡前做拉伸；腹肌日选腹肌跟练。</p></div>
     </div>
   </div>
@@ -687,7 +688,8 @@ body.dark .hm-cell.lvl3{color:#06281f}
 </section>
 <section id="tab-report">
   <button class="back-btn" data-switch="body">← 返回数据</button>
-  <div class="card"><h3>📊 本周周报</h3><div id="report-box"></div></div>
+  <article class="card dc" id="dc-review"></article>
+  <div class="card"><h3>📊 近 7 天统计</h3><div id="report-box"></div></div>
   <div class="card"><h3>🏅 成就徽章</h3><div class="badges" id="badge-box"></div></div>
 </section>
 <section id="tab-profile">
@@ -758,7 +760,7 @@ body.dark .hm-cell.lvl3{color:#06281f}
         <button class="btn" id="acc-pull" style="flex:1">⬇️ 从云端合并</button>
         <button class="btn ghost" id="acc-logout" style="flex:1">退出登录</button>
       </div>
-      <p class="note" style="margin-bottom:0">登录后数据自动按账号云同步，手机电脑互通；本机 AI Key 不会上传。</p>
+      <p class="note" style="margin-bottom:0">登录后数据自动按账号云同步，手机电脑互通；本机 AI Key 不会上传。今日状态和咖啡因记录仅随登录账号同步，旧同步码不包含这些项目。</p>
     </div>
     <div id="acc-reset" style="display:none">
       <p class="note" style="margin:0 0 6px">检测到密码重置链接，请设置新密码（至少 6 位）：</p>
@@ -790,7 +792,7 @@ body.dark .hm-cell.lvl3{color:#06281f}
       <button class="btn" id="sy-push" style="flex:1">⬆️ 上传到云端</button>
       <button class="btn ghost" id="sy-pull" style="flex:1">⬇️ 从云端恢复</button>
     </div>
-    <p class="note" style="margin-top:6px">已登录账号的话无需此处的同步码（推荐用上方「账号」）。同步规则：饮食记录 / 饮水 / 打卡 / 体重 / 照片自动合并，两边都保留；基本资料与设置以后上传的一端为准；AI Key 不会上传。</p>
+    <p class="note" style="margin-top:6px">已登录账号的话无需此处的同步码（推荐用上方「账号」）。同步规则：饮食记录 / 饮水 / 打卡 / 体重 / 照片自动合并，两边都保留；基本资料与设置以后上传的一端为准；AI Key 不会上传。今日状态和咖啡因记录仅随登录账号同步，旧同步码不包含这些项目。</p>
     <p class="note" id="sy-msg"></p>
     <details><summary class="dim" style="cursor:pointer">如何开通（一次性，约 3 分钟）</summary>
       <ol class="tips" style="margin-top:6px">
@@ -860,6 +862,8 @@ body.dark .hm-cell.lvl3{color:#06281f}
 <script src="progress-core.js"></script>
 <script src="progress-ui.js"></script>
 <script src="meal-plan.js"></script>
+<script src="daily-core.js"></script>
+<script src="daily-ui.js"></script>
 <script>
 'use strict';
 var FITNESS_QA=/(?:^|[?&])qa=1(?:&|$)/.test(location.search);
@@ -1328,10 +1332,11 @@ function dayOfYear(){var n=new Date(),s=new Date(n.getFullYear(),0,0);return Mat
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 
 function defaultState(){
- return {profile:{sex:'male',age:28,height:170,weight:80,target:65,activity:1.375},planIndex:0,logs:{},body:[],water:{},workouts:{},exercises:{},ai:{key:'',base:'https://api.openai.com/v1',model:'gpt-4o-mini',format:'responses'},photo:null,checkins:{},favs:[],photos:[],settings:{dark:false,reminders:{water:['10:00','15:00','20:00'],train:'19:00'},customPlan:null,trainingMode:'flex',planVersion:'home',mealPool:[],customMealPlan:null,sync:{url:'',key:'',code:'',auto:true,lastSync:0}}};
+ return {profile:{sex:'male',age:28,height:170,weight:80,target:65,activity:1.375},planIndex:0,logs:{},body:[],water:{},workouts:{},daily:{},exercises:{},ai:{key:'',base:'https://api.openai.com/v1',model:'gpt-4o-mini',format:'responses'},photo:null,checkins:{},favs:[],photos:[],settings:{dark:false,reminders:{water:['10:00','15:00','20:00'],train:'19:00'},customPlan:null,trainingMode:'flex',planVersion:'home',mealPool:[],customMealPlan:null,sync:{url:'',key:'',code:'',auto:true,lastSync:0}}};
 }
 function normalizeState(s){
  var d=defaultState();
+ if(s&&!s.profile&&s.daily)s=Object.assign({},s,{profile:d.profile});
  if(s&&s.profile){
   d.profile=s.profile;d.planIndex=s.planIndex||0;d.logs=s.logs||{};d.body=s.body||[];d.water=s.water||{};
   var sa=s.ai||{};
@@ -1339,11 +1344,12 @@ function normalizeState(s){
   d.photo=s.photo||null;
   d.checkins=s.checkins||{};d.favs=s.favs||[];d.photos=s.photos||[];
   d.exercises=s.exercises||{};
+  d.daily=DailyCoach.merge(s.daily);
   d.workouts=s.workouts&&typeof s.workouts==='object'?s.workouts:{};
   var st=s.settings||{};
   d.settings.dark=!!st.dark;
   var r=st.reminders||{};
-  d.settings.reminders={water:(r.water&&r.water.length)?r.water:['10:00','15:00','20:00'],train:r.train||'19:00'};
+  d.settings.reminders={water:(r.water&&r.water.length)?r.water:['10:00','15:00','20:00'],train:r.train??'19:00'};
   d.settings.customPlan=st.customPlan||null;
   d.settings.trainingMode=st.trainingMode||(st.customPlan?'calendar':'flex');
   d.settings.planVersion=st.planVersion==='gym'?'gym':'home';
@@ -2339,9 +2345,18 @@ function tickReminders(){
  var hm=pad(d.getHours())+':'+pad(d.getMinutes());
  var r=state.settings.reminders;
  if(r.water&&r.water.indexOf(hm)>=0&&!firedToday['w'+hm]){firedToday['w'+hm]=1;saveFired();notify('💧 该喝水啦！一次一杯（250ml），全天目标 8 杯。');}
- if(r.train===hm&&!firedToday['t'+hm]){firedToday['t'+hm]=1;saveFired();notify('🏋️ 训练时间到！先热身 5 分钟，再按今日计划练。');}
+ if(r.train===hm&&!firedToday['t'+hm]&&DailyUI.remind()){firedToday['t'+hm]=1;saveFired();notify('🏋️ 训练时间到！先热身 5 分钟，再按今日计划练。');}
 }
 var SYNC_SQL='create table if not exists public.fitness_state (\n code text primary key,\n data jsonb,\n updated_at timestamptz default now()\n);\nalter table public.fitness_state enable row level security;\ndrop policy if exists "anon_all" on public.fitness_state;\ncreate policy "anon_all" on public.fitness_state for all to anon using (true) with check (true);';
+function syncData(includeDaily){
+ var data=JSON.parse(JSON.stringify(state));
+ if(data.ai)data.ai.key='';
+ delete data.auth;
+ delete data.supabase;
+ delete data.settings.sync;
+ if(!includeDaily)delete data.daily;
+ return data;
+}
 function syncCfg(){
  var s=state.settings.sync;
  if(s.url&&s.key&&s.code)return s;
@@ -2380,7 +2395,7 @@ function syncPush(){
  if(!c){$('sy-msg').textContent='请先填写网址、anon 公钥和同步码';return;}
  $('sy-msg').textContent='⏳ 上传中…';
  var url=c.url.replace(/\/+$/,'')+'/rest/v1/fitness_state';
- fetch(url,{method:'POST',headers:{'apikey':c.key,'Authorization':'Bearer '+c.key,'Content-Type':'application/json','Prefer':'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({code:c.code,data:(function(){var _d=JSON.parse(JSON.stringify(state));if(_d.ai)_d.ai.key='';return _d;})(),updated_at:new Date().toISOString()})}).then(function(r){
+ fetch(url,{method:'POST',headers:{'apikey':c.key,'Authorization':'Bearer '+c.key,'Content-Type':'application/json','Prefer':'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({code:c.code,data:syncData(false),updated_at:new Date().toISOString()})}).then(function(r){
   if(!r.ok)return r.json().then(function(d){throw new Error('HTTP '+r.status+'：'+((d&&d.message)||''));});
   state.settings.sync.lastSync=Date.now();
   save();
@@ -2406,7 +2421,8 @@ function syncPull(){
   if(!confirm('确定用云端数据覆盖本机数据吗？'))return;
   syncGuard=true;
   var _prevAik=state.ai.key;
-  state=normalizeState(d);if(!state.ai.key&&_prevAik)state.ai.key=_prevAik;
+  var localDaily=state.daily,localAuth=state.auth,localProject=state.supabase,localSync=state.settings.sync;
+  state=normalizeState(d);state.daily=localDaily;state.auth=localAuth;state.supabase=localProject;state.settings.sync=localSync;if(!state.ai.key&&_prevAik)state.ai.key=_prevAik;
   save();renderAll();safeRender('training',renderTraining);applyDark();
   syncGuard=false;
   state.settings.sync.lastSync=Date.now();
@@ -2421,6 +2437,7 @@ var autoPushTimer=null;
 var syncGuard=false;
 function mergeState(local,remote,remoteNewer){
  var out=JSON.parse(JSON.stringify(local));
+ out.daily=DailyCoach.merge(local.daily,remote.daily);
  out.workouts=FitnessProgress.mergeWorkouts(local.workouts,remote.workouts);
  out.logs=out.logs||{};remote.logs=remote.logs||{};
  Object.keys(remote.logs).forEach(function(d){
@@ -2476,7 +2493,7 @@ function syncPushSilent(){
  var pullUrl=c.url.replace(/\/+$/,'')+'/rest/v1/fitness_state?code=eq.'+encodeURIComponent(c.code)+'&select=data,updated_at';
  var pushUrl=c.url.replace(/\/+$/,'')+'/rest/v1/fitness_state';
  function doPush(){
-  fetch(pushUrl,{method:'POST',headers:{'apikey':c.key,'Authorization':'Bearer '+c.key,'Content-Type':'application/json','Prefer':'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({code:c.code,data:(function(){var _d=JSON.parse(JSON.stringify(state));if(_d.ai)_d.ai.key='';return _d;})(),updated_at:new Date().toISOString()})}).then(function(r){
+  fetch(pushUrl,{method:'POST',headers:{'apikey':c.key,'Authorization':'Bearer '+c.key,'Content-Type':'application/json','Prefer':'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({code:c.code,data:syncData(false),updated_at:new Date().toISOString()})}).then(function(r){
    if(!r.ok)throw new Error('push '+r.status);
    state.settings.sync.lastSync=Date.now();renderSyncStatus();
   }).catch(function(){});
@@ -3694,13 +3711,13 @@ function accountRow(){return 'u_'+state.auth.userId;}
 function accountRowUrl(){return sbBase()+'/rest/v1/fitness_state?code=eq.'+encodeURIComponent(accountRow())+'&select=data,updated_at';}
 async function accountPush(){
  await authEnsureToken();
- var body=(function(){var _d=JSON.parse(JSON.stringify(state));if(_d.ai)_d.ai.key='';return _d;})();
+ var body=syncData(true);
  var send=function(){return fetch(sbBase()+'/rest/v1/fitness_state',{method:'POST',headers:Object.assign({'Prefer':'resolution=merge-duplicates,return=minimal'},authRestHeaders()),body:JSON.stringify({code:accountRow(),user_id:state.auth.userId,data:body,updated_at:new Date().toISOString()})});};
  var r=await send();
  if(r.status===401){await authEnsureToken(true);r=await send();}
  if(!r.ok)throw new Error('上传失败（HTTP '+r.status+'）');
  state.settings.sync.lastSync=Date.now();
- save();renderSyncStatus();
+ syncGuard=true;try{save();}finally{syncGuard=false;}renderSyncStatus();
 }
 function accountMergeFrom(rows){
  var remoteTime=(rows&&rows.length)?new Date(rows[0].updated_at||0).getTime():0;
@@ -3712,7 +3729,7 @@ function accountMergeFrom(rows){
  save();renderAll();safeRender('training',renderTraining);applyDark();renderAccount();
  syncGuard=false;
  state.settings.sync.lastSync=Math.max(Date.now(),remoteTime);
- save();renderSyncStatus();
+ syncGuard=true;try{save();}finally{syncGuard=false;}renderSyncStatus();
  return true;
 }
 async function afterLogin(){
@@ -3754,6 +3771,10 @@ async function accountSyncCycle(pullOnly){
   var remoteTime=(rows&&rows.length)?new Date(rows[0].updated_at||0).getTime():0;
   var didMerge=false;
   if(remoteTime>state.settings.sync.lastSync+5000){didMerge=accountMergeFrom(rows);}
+  else if(rows&&rows[0]&&rows[0].data){var combined=DailyCoach.merge(state.daily,rows[0].data.daily);
+   if(JSON.stringify(state.daily)!==JSON.stringify(combined)){
+    state.daily=combined;syncGuard=true;try{save();}finally{syncGuard=false;}DailyUI.refresh();
+   }}
   if(!pullOnly)await accountPush();
   else if(didMerge)showToast('☁️ 已合并云端最新数据');
  }catch(e){if(String(e.message).indexOf('重新登录')>=0)showToast('⚠️ '+e.message);}
@@ -4084,6 +4105,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   <div class="ex-video-wrap" id="ex-video-wrap" style="display:none"></div>
 </div>
 <script>FitnessProgressUI.init();DietPlan.init();</script>
-<script src="richang/fitness-ui.js?v=device-sync-2"></script></body>
+<script src="richang/fitness-ui.js?v=device-sync-2"></script>
+<script>DailyUI.init();</script></body>
 </html>
 

@@ -1,5 +1,5 @@
-var CACHE='fatloss-v5-2-netfirst';
-var ASSETS=['./','./index.html','./progress-core.js','./progress-ui.js','./meal-plan.js','./manifest.json','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png'];
+var CACHE='fatloss-v5-2-daily-1';
+var ASSETS=['./','./index.html','./progress-core.js','./progress-ui.js','./meal-plan.js','./daily-core.js','./daily-ui.js','./daily.css','./manifest.json','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png'];
 self.addEventListener('install',function(e){
  e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(ASSETS);}));
  self.skipWaiting();
